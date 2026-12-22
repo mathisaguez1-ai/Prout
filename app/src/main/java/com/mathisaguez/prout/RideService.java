@@ -32,6 +32,9 @@ public final class RideService extends Service implements LocationListener {
     private final RideSession session = new RideSession();
     private LocationManager locationManager;
     private Listener listener;
+    private RideRepository repository;
+    private long startedAtEpochMillis;
+    private boolean rideArchived;
 
     public final class LocalBinder extends Binder {
         public RideService getService() {
@@ -47,6 +50,7 @@ public final class RideService extends Service implements LocationListener {
     public void onCreate() {
         super.onCreate();
         locationManager = (LocationManager) getSystemService(LOCATION_SERVICE);
+        repository = RideRepository.getInstance(getApplicationContext());
         createNotificationChannel();
     }
 
@@ -57,6 +61,11 @@ public final class RideService extends Service implements LocationListener {
 
     @Override
     public void onDestroy() {
+        if (session.isTracking()) {
+            long now = SystemClock.elapsedRealtime();
+            session.stop(now);
+            archiveRide(now);
+        }
         removeLocationUpdates();
         listener = null;
         super.onDestroy();
@@ -94,6 +103,8 @@ public final class RideService extends Service implements LocationListener {
         if (session.isTracking() || !hasLocationPermission()) {
             return;
         }
+        startedAtEpochMillis = System.currentTimeMillis();
+        rideArchived = false;
         session.start(SystemClock.elapsedRealtime());
         startTrackingForeground();
         requestLocationUpdates();
@@ -101,15 +112,28 @@ public final class RideService extends Service implements LocationListener {
     }
 
     public void stopTracking() {
-        if (!session.isStarted()) {
+        if (!session.isTracking()) {
             stopSelf();
             return;
         }
-        session.stop(SystemClock.elapsedRealtime());
+        long now = SystemClock.elapsedRealtime();
+        session.stop(now);
+        archiveRide(now);
         removeLocationUpdates();
         stopTrackingForeground();
         notifyChanged();
         stopSelf();
+    }
+
+    private void archiveRide(long elapsedRealtime) {
+        if (rideArchived || !session.isStarted()) {
+            return;
+        }
+        long durationMillis = session.getDurationMillis(elapsedRealtime);
+        if (durationMillis > 0L) {
+            repository.addRide(startedAtEpochMillis, durationMillis, session.getDistanceMeters());
+        }
+        rideArchived = true;
     }
 
     @Override

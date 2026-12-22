@@ -74,6 +74,8 @@ public final class MainActivity extends Activity implements RideService.Listener
         toggleButton = findViewById(R.id.toggleButton);
         routeView = findViewById(R.id.routeView);
         toggleButton.setOnClickListener(view -> onToggleClicked());
+        findViewById(R.id.historyButton).setOnClickListener(view ->
+                startActivity(new Intent(this, RideHistoryActivity.class)));
         renderIdle();
     }
 
@@ -173,6 +175,7 @@ public final class MainActivity extends Activity implements RideService.Listener
         distanceText.setText(getString(R.string.distance_format, 0.0));
         speedText.setText(getString(R.string.speed_format, 0.0));
         toggleButton.setText(R.string.start);
+        toggleButton.setContentDescription(getString(R.string.start));
         routeView.setEmptyMessage(getString(R.string.route_empty));
         routeView.setPoints(Collections.emptyList());
     }
@@ -185,6 +188,7 @@ public final class MainActivity extends Activity implements RideService.Listener
         boolean started = rideService.hasSession();
         statusText.setText(tracking ? R.string.status_tracking : started ? R.string.status_finished : R.string.status_ready);
         toggleButton.setText(tracking ? R.string.stop : started ? R.string.new_ride : R.string.start);
+        toggleButton.setContentDescription(getString(tracking ? R.string.stop : started ? R.string.new_ride : R.string.start));
         durationText.setText(formatDuration(rideService.getDurationMillis()));
         distanceText.setText(getString(R.string.distance_format, rideService.getDistanceMeters() / 1000.0));
         speedText.setText(getString(R.string.speed_format, rideService.getAverageSpeedKilometersPerHour()));
