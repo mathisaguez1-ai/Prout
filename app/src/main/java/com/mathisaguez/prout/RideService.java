@@ -22,6 +22,7 @@ import android.os.SystemClock;
 import java.util.List;
 
 public final class RideService extends Service implements LocationListener {
+    public static final String ACTION_START = "com.mathisaguez.prout.action.START";
     private static final String CHANNEL_ID = "ride_tracking";
     private static final int NOTIFICATION_ID = 1;
     private static final long LOCATION_INTERVAL_MS = 1000L;
@@ -57,6 +58,16 @@ public final class RideService extends Service implements LocationListener {
     @Override
     public IBinder onBind(Intent intent) {
         return binder;
+    }
+
+    @Override
+    public int onStartCommand(Intent intent, int flags, int startId) {
+        if (intent != null && ACTION_START.equals(intent.getAction()) && hasLocationPermission()) {
+            startTracking();
+        } else if (intent != null && ACTION_START.equals(intent.getAction())) {
+            stopSelf(startId);
+        }
+        return START_NOT_STICKY;
     }
 
     @Override

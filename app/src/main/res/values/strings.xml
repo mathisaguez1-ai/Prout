@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Prout Vélo</string>
+    <string name="app_name">Vélo</string>
     <string name="status_ready">Prêt à démarrer</string>
     <string name="status_tracking">Tour en cours</string>
     <string name="status_finished">Tour terminé</string>

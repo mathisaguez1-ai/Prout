@@ -30,10 +30,6 @@ public final class MainActivity extends Activity implements RideService.Listener
             }
             rideService = ((RideService.LocalBinder) binder).getService();
             rideService.setListener(MainActivity.this);
-            if (startWhenConnected) {
-                startWhenConnected = false;
-                rideService.startTracking();
-            }
             renderRide();
         }
 
@@ -55,7 +51,6 @@ public final class MainActivity extends Activity implements RideService.Listener
 
     private RideService rideService;
     private boolean bound;
-    private boolean startWhenConnected;
     private TextView statusText;
     private TextView durationText;
     private TextView distanceText;
@@ -104,7 +99,6 @@ public final class MainActivity extends Activity implements RideService.Listener
         if (hasLocationPermission()) {
             startTrackingWhenPossible();
         } else {
-            startWhenConnected = false;
             statusText.setText(R.string.location_permission_required);
         }
     }
@@ -116,14 +110,12 @@ public final class MainActivity extends Activity implements RideService.Listener
 
     private void onToggleClicked() {
         if (rideService != null && rideService.isTracking()) {
-            startWhenConnected = false;
             rideService.stopTracking();
             renderRide();
             unbindRideService();
             return;
         }
         if (!hasLocationPermission() || needsNotificationPermission()) {
-            startWhenConnected = true;
             requestTrackingPermissions();
             return;
         }
@@ -135,26 +127,22 @@ public final class MainActivity extends Activity implements RideService.Listener
             statusText.setText(R.string.location_permission_required);
             return;
         }
-        startWhenConnected = true;
-        if (rideService != null) {
-            startWhenConnected = false;
-            rideService.startTracking();
-            renderRide();
-        } else {
-            bindRideService();
-        }
-    }
-
-    private void bindRideService() {
-        if (bound || !hasLocationPermission()) {
+        if (!bindRideService() && rideService == null) {
+            statusText.setText(R.string.start_error);
             return;
         }
         Intent intent = new Intent(this, RideService.class);
-        bound = bindService(intent, connection, Context.BIND_AUTO_CREATE);
-        if (!bound && startWhenConnected) {
-            startWhenConnected = false;
-            statusText.setText(R.string.start_error);
+        intent.setAction(RideService.ACTION_START);
+        startForegroundService(intent);
+    }
+
+    private boolean bindRideService() {
+        if (bound || !hasLocationPermission()) {
+            return bound;
         }
+        Intent intent = new Intent(this, RideService.class);
+        bound = bindService(intent, connection, Context.BIND_AUTO_CREATE);
+        return bound;
     }
 
     private void unbindRideService() {
