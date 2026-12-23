@@ -1,4 +1,4 @@
-# Prout Vélo
+# Vélo
 
 Application Android native pour enregistrer un tour de vélo.
 
@@ -24,4 +24,4 @@ L’APK de debug est généré dans `app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Utilisation
 
-Installer l’APK sur un téléphone Android 8.0 ou supérieur, accepter l’autorisation de position, puis appuyer sur **Démarrer** avant le tour et sur **Terminer** à son arrivée. Le suivi continue lorsque l’écran est verrouillé grâce au service en arrière-plan. Les tours terminés sont archivés automatiquement et consultables via **Historique**.
+Installer l’APK sur un téléphone Android 8.0 ou supérieur, accepter l’autorisation de position, puis appuyer sur **Démarrer** avant le tour et sur **Terminer** à son arrivée. Le suivi continue lorsque l’écran est verrouillé ou lors d’une rotation grâce au service démarré en arrière-plan. Les tours terminés sont archivés automatiquement et consultables via **Historique**.
